@@ -2,7 +2,7 @@
 
 AI coding agent system for learning purposes — organized and consolidated from [oh-my-claudecode](https://github.com/anthropics/claude-code), [oh-my-opencode](https://github.com/opencode-ai/opencode), and [oh-my-customcode](https://github.com/anthropics/claude-code).
 
-> **Note:** This project is a study reference. It consolidates patterns and configurations from the above projects for educational purposes.
+> **Note:** This project is a simplified version for learning purposes. It consolidates patterns and configurations from the above projects for educational reference. For production use, additional hardening and customization are required.
 
 ## Architecture
 
@@ -19,19 +19,9 @@ The main conversation is the **sole orchestrator**. All implementation work is d
 
 ```
 plan → build → test → review → commit
-  │       │       │       │       │
-planner builder tester reviewer manager
 ```
 
-Each step has a verification gate — the pipeline stops on critical failure.
-
-| Step | Agent | Role |
-|------|-------|------|
-| Plan | `planner` | Codebase analysis, requirements, architecture design |
-| Build | `builder` | Code implementation with minimal diffs |
-| Test | `tester` | Test strategy, writing, execution, QA |
-| Review | `reviewer` | Spec compliance, code quality, security audit |
-| Commit | `manager` | Git commits, releases, sync verification |
+See [ORCHESTRATION.md](ORCHESTRATION.md) for stage details, handoff contracts, and error recovery.
 
 ## Agents (7)
 
@@ -45,35 +35,21 @@ Each step has a verification gate — the pipeline stops on critical failure.
 | `explorer` | Codebase search, documentation | Read-only |
 | `manager` | Git operations, releases, agent management | Read/Write |
 
-## Skills (10)
+## Skills (10) & Commands (10)
 
-| Skill | Purpose |
-|-------|---------|
-| `autopilot` | Autonomous execution modes (standard, ralph, ultrapilot, ecomode) |
-| `plan` | Planning, analysis, deep search, research |
-| `review` | Two-stage code review with severity ratings |
-| `tdd` | Test-driven development (RED → GREEN → REFACTOR) |
-| `best-practices` | Domain guides for languages, frameworks, infrastructure |
+| Skill / Command | Purpose |
+|-----------------|---------|
+| `autopilot` · `/autopilot` | Autonomous execution modes (standard, ralph, ultrapilot, ecomode) |
+| `plan` · `/plan` | Planning, analysis, deep search, research |
+| `review` · `/review` | Two-stage code review with severity ratings |
+| `tdd` · `/tdd` | Test-driven development (RED → GREEN → REFACTOR) |
+| `best-practices` · `/analyze` | Domain guides for languages, frameworks, infrastructure |
 | `routing` | Intent detection, task routing, result aggregation |
 | `memory` | Persistent knowledge management across sessions |
-| `system` | Setup, init, HUD, status, diagnostics |
-| `git` | Git workflow automation, releases, GitHub integration |
-| `parallel` | Parallel execution, pipeline, team, swarm modes |
-
-## Commands (10)
-
-| Command | Purpose |
-|---------|---------|
-| `/analyze` | Analyze code for architecture, bugs, performance, security |
-| `/autopilot` | Full autonomous execution pipeline |
-| `/plan` | Plan and architect a feature |
-| `/review` | Comprehensive code review |
-| `/tdd` | Test-driven development workflow |
+| `system` · `/help` | Setup, init, HUD, status, diagnostics |
+| `git` · `/release` | Git workflow automation, releases, GitHub integration |
+| `parallel` · `/pipeline` · `/team` | Parallel execution, pipeline, team, swarm modes |
 | `/research` | Parallel research and documentation |
-| `/release` | Release automation with versioning and changelog |
-| `/help` | Show available commands, agents, skills, status |
-| `/pipeline` | Sequential agent pipeline (`/pipeline plan build test -- [task]`) |
-| `/team` | Multi-agent collaboration on shared task |
 
 ## Rules (4)
 
@@ -83,15 +59,6 @@ Each step has a verification gate — the pipeline stops on critical failure.
 | `orchestration` | Delegation, parallel execution, pipeline management |
 | `interaction` | Communication style, output formatting, escalation |
 | `quality` | Code quality, testing standards, verification protocol |
-
-## Execution Modes
-
-| Mode | Description |
-|------|-------------|
-| Standard | Sequential pipeline (default) |
-| Ralph | Persistence loop with auto-retry, escalates after 3 failures |
-| Ultrapilot | Parallel swarm — splits task across N agents |
-| Ecomode | Token-efficient, compressed output |
 
 ## Project Structure
 
@@ -145,10 +112,8 @@ oh-my-codes/
 
 ## Key Principles
 
-1. **Orchestrator-only delegation** — Main conversation reads/searches; subagents write/edit
+1. **Orchestrator-only delegation** — Main conversation delegates; subagents execute
 2. **Flat hierarchy** — No nested agent spawning
-3. **Smallest viable diff** — Prefer minimal, surgical changes
-4. **Evidence-based** — Every claim cites `file:line`
-5. **Test-first** — Write failing tests before implementation
-6. **Fail fast** — 3 consecutive failures → stop and escalate to user
-# project
+3. **Smallest viable diff** — Minimal, surgical changes
+4. **Test-first** — Failing tests before implementation
+5. **Fail fast** — 3 failures → escalate to user
