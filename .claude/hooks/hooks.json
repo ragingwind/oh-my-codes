@@ -1,0 +1,26 @@
+{
+  "hooks": [
+    {
+      "name": "pre-commit-lint",
+      "description": "Run linter before git commit",
+      "trigger": "before:git-commit",
+      "command": "npm run lint --if-present || pnpm lint --if-present || true",
+      "enabled": false
+    },
+    {
+      "name": "post-build-test",
+      "description": "Run tests after successful build",
+      "trigger": "after:build",
+      "command": "npm test --if-present || pnpm test --if-present || true",
+      "enabled": false
+    },
+    {
+      "name": "pre-push-verify",
+      "description": "Run full verification before push",
+      "trigger": "before:git-push",
+      "command": "npm run lint --if-present && npm test --if-present || true",
+      "enabled": false
+    }
+  ],
+  "notes": "All hooks are disabled by default. Enable per-project as needed."
+}
