@@ -30,6 +30,34 @@ Multiple agents work on shared task with coordination.
 agent1 ←→ orchestrator ←→ agent2
 ```
 
+### Swarm
+Parallel execution with model routing — splits tasks, routes to agent+model, runs concurrently.
+```
+orchestrator → classify → route(agent+model) → [N parallel] → aggregate
+```
+See `skills/swarm/SKILL.md` for model routing table.
+
+### QA Loop
+Quality verification loop — ralph in QA mode.
+```
+loop (max 5) { tester(build→typecheck→lint→test) → pass? → diagnose → fix → repeat }
+```
+See `skills/qa/SKILL.md`.
+
+### Ralph Loop
+Common loop engine — execute → verify → diagnose → fix → repeat.
+```
+loop { execute(agent) → verify → diagnose(planner) → fix(builder) → repeat }
+```
+See `skills/ralph/SKILL.md`.
+
+### Batch
+Parallel autopilot per issue — worktree-isolated concurrent pipelines.
+```
+manager(worktrees) → [N parallel autopilot] → manager(aggregate)
+```
+See `skills/batch/SKILL.md`.
+
 ## Parallelization Rules
 
 - MUST verify tasks are truly independent before parallelizing
@@ -47,8 +75,10 @@ agent1 ←→ orchestrator ←→ agent2
 ## Cost Optimization
 
 - For model selection per task type, see `CLAUDE.md` Model Selection table
+- Use swarm model routing: haiku for simple tasks, sonnet for standard, opus for complex
 - Prefer parallel execution over sequential when possible
 - Compress intermediate outputs to save context
+- See `skills/swarm/SKILL.md` for detailed model routing rules
 
 ## Progress Tracking
 

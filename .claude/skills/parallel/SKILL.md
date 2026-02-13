@@ -25,10 +25,10 @@ Agent 1 ←→ Agent 2 ←→ Agent 3
          shared context
 ```
 
-### Swarm (Ultrapilot)
-Maximum parallelism — split task into N independent subtasks:
+### Swarm
+Parallel execution with model routing — see `skills/swarm/SKILL.md` for the full swarm engine including model routing (haiku/sonnet/opus), agent selection, and splitting rules.
 ```
-Orchestrator → split → [N agents in parallel] → merge → result
+Orchestrator → classify → route(agent+model) → [N parallel tasks] → aggregate → result
 ```
 
 ## Task Splitting Rules
@@ -62,6 +62,7 @@ When parallel agents produce conflicting results:
 ## Model Selection
 
 For model selection per task type, see `CLAUDE.md` Model Selection table.
+For model routing in parallel execution, see `skills/swarm/SKILL.md`.
 
 ## Usage
 

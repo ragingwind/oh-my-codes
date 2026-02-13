@@ -6,8 +6,9 @@ Multi-agent collaboration — N agents work together on a shared task.
 ```
 /team [task description]
 /team --agents=3 [task description]
-/team --mode=swarm [task description]
 ```
+
+For maximum parallelism with model routing, use `/swarm` instead.
 
 ## Behavior
 1. Read the `/parallel` skill for team execution

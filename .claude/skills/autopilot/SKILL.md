@@ -2,46 +2,27 @@
 
 Full autonomous execution from idea to working code. Orchestrates the complete development lifecycle without manual intervention.
 
-## Modes
-
-### Standard Autopilot
-Sequential pipeline: plan → build → test → review → commit.
-
-### Ralph (Persistence Loop)
-Works on a task until completion with automatic retry and escalation.
-- Max 3 retry cycles per step
-- Escalates to user after 3 failures
-- Tracks progress in memory
-
-### Ultrapilot (Parallel Swarm)
-Uses the `/parallel` skill's Swarm mode. See `parallel/SKILL.md` for splitting rules and result aggregation.
-
-### Ecomode (Token-Efficient)
-Reduces token usage and compresses output for cost savings.
-- Compresses intermediate outputs
-- Skips verbose explanations
-
-## Pipeline Steps
+## Pipeline
 
 ```
-1. PLAN     → planner agent  → analysis + implementation plan (user approval)
-2. BUILD    → builder agent  → code changes
-3. TEST     → tester agent   → test results
-4. REVIEW   → reviewer agent → review report
-5. COMMIT   → manager agent  → git commits
+Phase 1: PLAN    → planner (opus)    → analysis + implementation plan (user approval)
+Phase 2: BUILD   → swarm             → parallel implementation (model-routed)
+Phase 3: QA      → ralph (qa mode)   → build/typecheck/lint/test loop
+Phase 4: REVIEW  → reviewer (opus)   → code quality + security audit
+Phase 5: COMMIT  → manager (sonnet)  → git commits
 ```
 
 ## Delegation Rules
 
-| Step | Agent | Parallel? |
-|------|-------|-----------|
-| Plan | planner | No |
-| Build | builder | Yes (per file) |
-| Test | tester | Yes (unit/e2e) |
-| Review | reviewer | No |
-| Commit | manager | No |
+| Phase | Agent/Skill | Model | Parallel? |
+|-------|-------------|-------|-----------|
+| Plan | planner | opus | No |
+| Build | swarm | haiku/sonnet/opus (routed) | Yes |
+| QA | ralph (qa mode) | sonnet | Loop |
+| Review | reviewer | opus | No |
+| Commit | manager | sonnet | No |
 
-For model selection per task type, see `/parallel` skill.
+See `skills/swarm/SKILL.md` for model routing and `skills/ralph/SKILL.md` for loop engine.
 
 ## Verification Gates
 
@@ -56,10 +37,13 @@ Each step must pass before proceeding:
 
 ```
 /autopilot [task description]
-/autopilot --mode=ralph [task description]
-/autopilot --mode=ultra [task description]
-/autopilot --mode=eco [task description]
 ```
+
+For standalone execution of individual phases:
+- `/swarm [task]` — parallel execution only (Phase 2)
+- `/qa` — quality verification only (Phase 3)
+- `/build [task]` — implementation loop (Phase 2 + 3)
+- `/batch #12 #15` — parallel autopilot per issue
 
 ## Failure Handling
 

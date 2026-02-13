@@ -31,13 +31,22 @@ The main conversation is the **sole orchestrator**. It delegates all implementat
 |-----------|-------|
 | Architecture analysis, complex reasoning | `opus` |
 | Code review, planning | `opus` |
+| Standard implementation, test writing | `sonnet` |
+| Simple edits, boilerplate, formatting | `haiku` |
 | Code implementation, management | `opus` |
 
-## Skills (10)
+For model routing in parallel execution, see the `swarm` skill.
+
+## Skills (15)
 
 | Skill | Purpose |
 |-------|---------|
-| `autopilot` | Autonomous execution modes (ralph, ultrapilot, swarm) |
+| `autopilot` | Full autonomous pipeline (plan → swarm → qa → review → commit) |
+| `swarm` | Parallel execution engine with model routing (haiku/sonnet/opus) |
+| `ralph` | Common loop engine — execute → verify → diagnose → fix → repeat |
+| `qa` | Quality verification loop — ralph in QA mode (build/typecheck/lint/test) |
+| `build` | Task implementation loop — ralph in Build mode (swarm + verify) |
+| `batch` | Parallel autopilot for multiple issues (worktree-isolated) |
 | `plan` | Planning, analysis, deep search, research |
 | `review` | Code review, security review |
 | `tdd` | Test-driven development, build-fix, QA |
@@ -48,9 +57,9 @@ The main conversation is the **sole orchestrator**. It delegates all implementat
 | `git` | Git operations, releases, GitHub automation |
 | `parallel` | Parallel execution, pipeline, team coordination |
 
-## Commands (10)
+## Commands (15)
 
-Thin wrappers invoking skills: `analyze`, `autopilot`, `review`, `tdd`, `plan`, `research`, `release`, `help`, `pipeline`, `team`.
+Thin wrappers invoking skills: `analyze`, `autopilot`, `review`, `tdd`, `plan`, `research`, `release`, `help`, `pipeline`, `team`, `swarm`, `ralph`, `qa`, `build`, `batch`.
 
 ## Rules (4)
 

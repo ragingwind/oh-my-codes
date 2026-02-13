@@ -42,11 +42,60 @@ explorer(search) → planner(design) → builder(implement) → tester(verify)
 builder ←→ orchestrator ←→ reviewer
 ```
 
-### Swarm — Maximum parallelism
+### Swarm — Parallel execution with model routing
 
 ```
-orchestrator → split → [N agents parallel] → merge → result
+orchestrator → classify → route(agent+model) → [N parallel tasks] → aggregate → result
 ```
+
+See `skills/swarm/SKILL.md` for model routing table and splitting rules.
+
+### Ralph Loop — Execute until goal met
+
+```
+loop {
+  execute(agent) → verify → fail? → diagnose(planner) → fix(builder) → repeat
+}
+```
+
+See `skills/ralph/SKILL.md` for modes (QA, Build) and termination conditions.
+
+### QA Loop — Quality verification
+
+```
+loop (max 5) {
+  tester(build→typecheck→lint→test) → all pass? → EXIT
+  → planner(diagnose) → builder(fix) → repeat
+}
+```
+
+See `skills/qa/SKILL.md`.
+
+### Build Loop — Task implementation
+
+```
+loop (until complete) {
+  swarm(plan→implement) → requirements met? → EXIT
+  → planner(re-analyze) → builder(fix) → repeat
+}
+```
+
+See `skills/build/SKILL.md`.
+
+### Batch — Parallel autopilot per issue
+
+```
+manager(1회, 순차) → worktree-12, worktree-15, worktree-18
+                   → 워크트리 경로 목록 반환
+                         │
+orchestrator ─────────── ├─ Task(autopilot, cwd=worktree-12) ─┐
+                         ├─ Task(autopilot, cwd=worktree-15) ─┼→ 병렬
+                         └─ Task(autopilot, cwd=worktree-18) ─┘
+                                      │
+manager(1회) ◀── 결과 집계, PR 생성, worktree 정리
+```
+
+See `skills/batch/SKILL.md` for worktree rules, handoff contract, and failure recovery.
 
 ## Routing Table (Intent → Agent Mapping)
 
@@ -62,7 +111,7 @@ orchestrator → split → [N agents parallel] → merge → result
 | Git / Commit / Release | `manager` | — |
 | Refactoring | `builder` | `reviewer` |
 
-## Skills Summary (10)
+## Skills Summary (15)
 
 | Skill | Purpose | Used In |
 |-------|---------|---------|
@@ -74,8 +123,13 @@ orchestrator → split → [N agents parallel] → merge → result
 | `git` | Git commits, releases, GitHub automation | Commit |
 | `memory` | Cross-session knowledge retention, learning | All stages |
 | `parallel` | Parallel execution, pipeline, team coordination | Complex tasks |
-| `autopilot` | Autonomous execution modes (ralph, ultrapilot, swarm) | All stages |
+| `autopilot` | Full autonomous pipeline (plan → swarm → qa → review → commit) | All stages |
 | `system` | Help, diagnostics, HUD, session management | All stages |
+| `swarm` | Parallel execution engine with model routing | Build, Autopilot |
+| `ralph` | Common loop engine (execute → verify → diagnose → fix) | QA, Build, Autopilot |
+| `qa` | Quality verification loop (build/typecheck/lint/test) | QA phase, Autopilot |
+| `build` | Task implementation loop (swarm + verify) | Build phase, Autopilot |
+| `batch` | Parallel autopilot for multiple issues (worktree-isolated) | Multi-issue workflows |
 
 ## Key Principles
 
@@ -179,6 +233,10 @@ Every handoff follows the same 3-step gate (see `rules/orchestration.md:72-76`):
 | Autopilot | Build failure | Re-analyze error, retry (max 3) | STOP, report to user | `skills/autopilot/SKILL.md:66-69` |
 | Autopilot | Test failure | Debug with `debugger`, fix, retry | STOP, report to user | `skills/autopilot/SKILL.md:66-69` |
 | Autopilot | Review failure | Fix issues, re-review | STOP, report to user | `skills/autopilot/SKILL.md:66-69` |
+| QA Loop | Build/typecheck/lint/test failure | planner diagnoses → builder fixes → retry | 5 iterations or 3 identical failures → STOP | `skills/qa/SKILL.md` |
+| Ralph Loop | Goal not met | planner diagnoses → builder fixes → retry | Max iterations or 3 consecutive failures → STOP | `skills/ralph/SKILL.md` |
+| Build Loop | Requirements not met | planner re-analyzes → builder re-implements | 3 consecutive failures → STOP | `skills/build/SKILL.md` |
+| Batch | Pipeline failure | Mark failed, continue other pipelines | All pipelines fail → STOP | `skills/batch/SKILL.md` |
 
 ### Debugger Handoff Protocol
 
