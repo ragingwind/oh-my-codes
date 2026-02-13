@@ -85,14 +85,14 @@ See `skills/build/SKILL.md`.
 ### Batch — Parallel autopilot per issue
 
 ```
-manager(1회, 순차) → worktree-12, worktree-15, worktree-18
-                   → 워크트리 경로 목록 반환
+manager(setup) ──→ worktree-12, worktree-15, worktree-18 (sequential)
+                   → returns worktree path list
                          │
 orchestrator ─────────── ├─ Task(autopilot, cwd=worktree-12) ─┐
-                         ├─ Task(autopilot, cwd=worktree-15) ─┼→ 병렬
+                         ├─ Task(autopilot, cwd=worktree-15) ─┼→ parallel
                          └─ Task(autopilot, cwd=worktree-18) ─┘
                                       │
-manager(1회) ◀── 결과 집계, PR 생성, worktree 정리
+manager(batch commit) ◀── aggregate results, create PRs
 ```
 
 See `skills/batch/SKILL.md` for worktree rules, handoff contract, and failure recovery.
